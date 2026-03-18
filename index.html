@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NBN AC — Nifty & BankNifty Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Open+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --charcoal: #121212;
+  --dark: #1a1a1a;
+  --card-bg: #1e1e1e;
+  --card-border: #2a2a2a;
+  --blue: #007BFF;
+  --blue-light: #3395ff;
+  --blue-pale: rgba(0,123,255,0.12);
+  --orange: #FF4500;
+  --orange-dark: #e03c00;
+  --white: #ffffff;
+  --grey: #A0A0A0;
+  --grey-light: #c8c8c8;
+  --green: #00c853;
+  --red: #ff3d3d;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Open Sans', sans-serif;
+  background: var(--charcoal);
+  color: var(--white);
+  overflow-x: hidden;
+}
+
+/* ── GRID TEXTURE ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(0,123,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,123,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+/* ─────────────────────────────
+   HEADER
+───────────────────────────── */
+header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--charcoal);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 48px;
+  border-bottom: 2px solid var(--blue);
+}
+.logo {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 22px; font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--white);
+}
+.logo span { color: var(--blue); }
+.edu-badge {
+  font-size: 11px;
+  color: var(--grey);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid #2e2e2e;
+  padding: 5px 12px;
+  border-radius: 4px;
+}
+
+/* ─────────────────────────────
+   HERO
+───────────────────────────── */
+.hero {
+  position: relative; z-index: 1;
+  padding: 90px 48px 70px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.hero-left { animation: fadeUp 0.7s ease both; }
+
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--blue-pale);
+  border: 1px solid rgba(0,123,255,0.3);
+  color: var(--blue-light);
+  padding: 6px 16px; border-radius: 4px;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 28px;
+}
+.blink { animation: blink 1.4s infinite; display: inline-block; width: 7px; height: 7px; background: var(--green); border-radius: 50%; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+.hero h1 {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(36px, 4.5vw, 58px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.hero h1 .line2 { color: var(--blue); }
+
+.hero-sub {
+  font-size: 16px;
+  color: #90c8ff;
+  font-weight: 400;
+  line-height: 1.7;
+  margin-bottom: 36px;
+  max-width: 480px;
+}
+
+/* CTA BUTTON */
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--orange);
+  color: white;
+  text-decoration: none;
+  padding: 18px 40px;
+  border-radius: 50px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: none; cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  animation: pulse-btn 2.5s ease-in-out infinite;
+}
+.cta-btn:hover {
+  background: var(--orange-dark);
+  transform: translateY(-3px);
+  box-shadow: 0 16px 48px rgba(255,69,0,0.45);
+  animation: none;
+}
+.cta-btn .tg-icon {
+  width: 22px; height: 22px;
+  background: rgba(255,255,255,0.25);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+}
+@keyframes pulse-btn {
+  0%,100% { box-shadow: 0 0 0 0 rgba(255,69,0,0.5); }
+  50% { box-shadow: 0 0 0 14px rgba(255,69,0,0); }
+}
+
+/* CHART MOCKUP */
+.hero-right {
+  animation: fadeUp 0.7s 0.2s ease both;
+}
+.laptop-wrap {
+  position: relative;
+}
+.laptop {
+  background: #0d0d0d;
+  border: 2px solid #2a2a2a;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.7), 0 0 0 1px #333;
+}
+.laptop-bar {
+  display: flex; gap: 6px; margin-bottom: 14px; align-items: center;
+}
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot.r { background: #ff5f57; }
+.dot.y { background: #febc2e; }
+.dot.g { background: #28c840; }
+.laptop-title {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px; color: #555;
+  margin-left: 8px;
+}
+
+/* SVG CHART INSIDE LAPTOP */
+.chart-svg {
+  width: 100%; border-radius: 8px;
+  background: #111;
+}
+
+/* Floating indicators */
+.indicator-badge {
+  position: absolute;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 11px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge-support { bottom: -16px; left: -16px; color: var(--green); border-color: rgba(0,200,83,0.3); }
+.badge-resist  { top: -16px; right: -16px; color: var(--red); border-color: rgba(255,61,61,0.3); }
+.badge-rsi     { top: 50%; right: -60px; transform: translateY(-50%); color: #ffcc00; border-color: rgba(255,204,0,0.3); }
+
+/* ─────────────────────────────
+   BENEFIT CARDS
+───────────────────────────── */
+.cards-section {
+  position: relative; z-index: 1;
+  padding: 80px 48px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.section-header {
+  text-align: center;
+  margin-bottom: 48px;
+}
+.section-header h2 {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.section-header p { color: var(--grey); font-size: 15px; }
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 36px 28px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+.card:hover { border-color: rgba(0,123,255,0.35); transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+.card:hover::before { transform: scaleX(1); }
+.card-icon {
+  font-size: 40px; margin-bottom: 20px;
+  display: block;
+}
+.card h3 {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 18px; font-weight: 700;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.card p { color: var(--grey); font-size: 14px; line-height: 1.7; }
+.card-tag {
+  margin-top: 20px;
+  display: inline-block;
+  background: var(--blue-pale);
+  color: var(--blue-light);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 4px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ─────────────────────────────
+   BIG CTA BAND
+───────────────────────────── */
+.cta-band {
+  position: relative; z-index: 1;
+  background: linear-gradient(135deg, #0a1628 0%, #0f2040 50%, #0a1628 100%);
+  border-top: 1px solid rgba(0,123,255,0.2);
+  border-bottom: 1px solid rgba(0,123,255,0.2);
+  padding: 80px 48px;
+  text-align: center;
+  overflow: hidden;
+}
+.cta-band::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 600px; height: 300px;
+  background: radial-gradient(ellipse, rgba(0,123,255,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.cta-band h2 {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(30px, 4vw, 50px);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+  position: relative;
+}
+.cta-band h2 span { color: var(--orange); }
+.cta-band p { color: var(--grey); font-size: 16px; margin-bottom: 40px; position: relative; }
+.cta-btn-large {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--orange);
+  color: white;
+  text-decoration: none;
+  padding: 22px 56px;
+  border-radius: 50px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 18px; font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  position: relative;
+  transition: all 0.2s;
+  animation: pulse-btn 2.5s ease-in-out infinite;
+}
+.cta-btn-large:hover {
+  background: var(--orange-dark);
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 20px 60px rgba(255,69,0,0.5);
+  animation: none;
+}
+
+/* ─────────────────────────────
+   SOCIAL PROOF
+───────────────────────────── */
+.proof-section {
+  position: relative; z-index: 1;
+  padding: 80px 48px;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+}
+.proof-left h3 {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+}
+.proof-left h3 span { color: var(--blue); }
+.proof-left p { color: var(--grey); font-size: 15px; line-height: 1.7; margin-bottom: 32px; }
+
+.stat-row {
+  display: flex; gap: 32px; flex-wrap: wrap;
+}
+.stat-box {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 20px 28px;
+  text-align: center;
+  flex: 1; min-width: 100px;
+}
+.stat-num {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 32px; font-weight: 900;
+  color: var(--blue);
+}
+.stat-label { font-size: 12px; color: var(--grey); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+
+/* GROWTH GRAPH */
+.graph-wrap {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 24px;
+}
+.graph-title {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px; font-weight: 700;
+  color: var(--grey); text-transform: uppercase;
+  letter-spacing: 0.08em; margin-bottom: 16px;
+}
+
+/* ─────────────────────────────
+   FOOTER
+───────────────────────────── */
+footer {
+  position: relative; z-index: 1;
+  background: #000;
+  border-top: 1px solid #1a1a1a;
+  padding: 36px 48px;
+  text-align: center;
+}
+.footer-logo {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 18px; font-weight: 900;
+  color: var(--white); margin-bottom: 14px;
+  letter-spacing: 0.06em;
+}
+.footer-logo span { color: var(--blue); }
+.disclaimer {
+  font-size: 12px;
+  color: #555;
+  line-height: 1.8;
+  max-width: 760px;
+  margin: 0 auto;
+  border-top: 1px solid #1a1a1a;
+  padding-top: 20px;
+}
+.disclaimer strong { color: #777; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 900px) {
+  header { padding: 14px 20px; }
+  .hero { grid-template-columns: 1fr; padding: 60px 20px 40px; gap: 40px; }
+  .badge-rsi { display: none; }
+  .badge-support, .badge-resist { display: none; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .cta-band { padding: 60px 20px; }
+  .proof-section { grid-template-columns: 1fr; padding: 60px 20px; }
+  .cards-section { padding: 60px 20px; }
+  footer { padding: 28px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo">NBN <span>AC</span></div>
+  <div class="edu-badge">Educational Purpose Only</div>
+</header>
+
+<!-- ── HERO ── -->
+<section style="position:relative;z-index:1;">
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">
+      <span class="blink"></span>
+      Live Market Analysis
+    </div>
+    <h1>
+      STOP GUESSING,<br/>
+      <span class="line2">START ANALYZING</span>
+    </h1>
+    <p class="hero-sub">
+      Get Daily <strong>Nifty &amp; BankNifty</strong> Live Chart Setups &amp; Technical Breakdown — completely free, every trading day.
+    </p>
+    <a href="https://t.me/NiftyBankNifty_AC" class="cta-btn" target="_blank" rel="noopener">
+      <span class="tg-icon">🚀</span>
+      JOIN FREE TELEGRAM CHANNEL
+    </a>
+  </div>
+
+  <div class="hero-right">
+    <div class="laptop-wrap">
+      <div class="indicator-badge badge-resist">🔴 Resistance: 25,450</div>
+      <div class="indicator-badge badge-support">🟢 Support: 24,900</div>
+      <div class="indicator-badge badge-rsi">RSI: 58.4 ↑</div>
+      <div class="laptop">
+        <div class="laptop-bar">
+          <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+          <span class="laptop-title">NIFTY 50 — 1H Chart | TradingView</span>
+        </div>
+
+        <!-- SVG CHART -->
+        <svg class="chart-svg" viewBox="0 0 500 280" xmlns="http://www.w3.org/2000/svg">
+          <!-- Background -->
+          <rect width="500" height="280" fill="#111" rx="6"/>
+
+          <!-- Grid lines -->
+          <g stroke="#1e1e1e" stroke-width="1">
+            <line x1="0" y1="56" x2="500" y2="56"/>
+            <line x1="0" y1="112" x2="500" y2="112"/>
+            <line x1="0" y1="168" x2="500" y2="168"/>
+            <line x1="0" y1="224" x2="500" y2="224"/>
+            <line x1="70" y1="0" x2="70" y2="260"/>
+            <line x1="170" y1="0" x2="170" y2="260"/>
+            <line x1="270" y1="0" x2="270" y2="260"/>
+            <line x1="370" y1="0" x2="370" y2="260"/>
+            <line x1="470" y1="0" x2="470" y2="260"/>
+          </g>
+
+          <!-- Resistance line -->
+          <line x1="30" y1="58" x2="470" y2="58" stroke="#ff3d3d" stroke-width="1" stroke-dasharray="6,4" opacity="0.7"/>
+          <text x="475" y="62" fill="#ff3d3d" font-size="9" font-family="monospace">R</text>
+
+          <!-- Support line -->
+          <line x1="30" y1="210" x2="470" y2="210" stroke="#00c853" stroke-width="1" stroke-dasharray="6,4" opacity="0.7"/>
+          <text x="475" y="214" fill="#00c853" font-size="9" font-family="monospace">S</text>
+
+          <!-- Candlesticks -->
+          <!-- Candle 1 -->
+          <line x1="50" y1="170" x2="50" y2="200" stroke="#00c853" stroke-width="1.5"/>
+          <rect x="44" y="178" width="12" height="18" fill="#00c853" rx="1"/>
+          <!-- Candle 2 -->
+          <line x1="80" y1="160" x2="80" y2="185" stroke="#00c853" stroke-width="1.5"/>
+          <rect x="74" y="163" width="12" height="16" fill="#00c853" rx="1"/>
+          <!-- Candle 3 bear -->
+          <line x1="110" y1="155" x2="110" y2="185" stroke="#ff3d3d" stroke-width="1.5"/>
+          <rect x="104" y="158" width="12" height="18" fill="#ff3d3d" rx="1"/>
+          <!-- Candle 4 -->
+          <line x1="140" y1="148" x2="140" y2="175" stroke="#00c853" stroke-width="1.5"/>
+          <rect x="134" y="151" width="12" height="14" fill="#00c853" rx="1"/>
+          <!-- Candle 5 bear -->
+          <line x1="170" y1="150" x2="170" y2="178" stroke="#ff3d3d" stroke-width="1.5"/>
+          <rect x="164" y="154" width="12" height="16" fill="#ff3d3d" rx="1"/>
+          <!-- Candle 6 -->
+          <line x1="200" y1="130" x2="200" y2="160" stroke="#00c853" stroke-width="1.5"/>
+          <rect x="194" y="133" width="12" height="16" fill="#00c853" rx="1"/>
+          <!-- Candle 7 big bull -->
+          <line x1="230" y1="110" x2="230" y2="145" stroke="#00c853" stroke-width="1.5"/>
+          <rect x="224" y="113" width="12" height="22" fill="#00c853" rx="1"/>
+          <!-- Candle 8 -->
+          <line x1="260" y1="100" x2="260" y2="130" stroke="#00c853" stroke-width="1.5"/>
+          <rect x="254" y="103" width="12" height="16" fill="#00c853" rx="1"/>
+          <!-- Candle 9 bear -->
+          <line x1="290" y1="96" x2="290" y2="130" stroke="#ff3d3d" stroke-width="1.5"/>
+          <rect x="284" y="100" width="12" height="20" fill="#ff3d3d" rx="1"/>
+          <!-- Candle 10 -->
+          <line x1="320" y1="88" x2="320" y2="118" stroke="#00c853" stroke-width="1.5"/>
+          <rect x="314" y="91" width="12" height="16" fill="#00c853" rx="1"/>
+          <!-- Candle 11 -->
+          <line x1="350" y1="82" x2="350" y2="115" stroke="#00c853" stroke-width="1.5"/>
+          <rect x="344" y="85" width="12" height="18" fill="#00c853" rx="1"/>
+          <!-- Candle 12 bear -->
+          <line x1="380" y1="80" x2="380" y2="118" stroke="#ff3d3d" stroke-width="1.5"/>
+          <rect x="374" y="85" width="12" height="22" fill="#ff3d3d" rx="1"/>
+          <!-- Candle 13 latest -->
+          <line x1="410" y1="72" x2="410" y2="105" stroke="#00c853" stroke-width="1.5"/>
+          <rect x="404" y="75" width="12" height="19" fill="#00c853" rx="1"/>
+          <!-- Candle 14 -->
+          <line x1="440" y1="68" x2="440" y2="100" stroke="#00c853" stroke-width="1.5"/>
+          <rect x="434" y="71" width="12" height="18" fill="#00c853" rx="1"/>
+
+          <!-- Trendline -->
+          <line x1="50" y1="196" x2="450" y2="79" stroke="#007BFF" stroke-width="1.5" stroke-dasharray="0" opacity="0.8"/>
+
+          <!-- MA line -->
+          <polyline points="50,190 100,178 150,162 200,148 250,128 300,110 350,94 400,82 450,72"
+            fill="none" stroke="#ffcc00" stroke-width="1.5" opacity="0.7"/>
+
+          <!-- Volume bars at bottom -->
+          <g opacity="0.35">
+            <rect x="44" y="240" width="12" height="14" fill="#00c853" rx="1"/>
+            <rect x="74" y="244" width="12" height="10" fill="#00c853" rx="1"/>
+            <rect x="104" y="238" width="12" height="16" fill="#ff3d3d" rx="1"/>
+            <rect x="134" y="242" width="12" height="12" fill="#00c853" rx="1"/>
+            <rect x="164" y="240" width="12" height="14" fill="#ff3d3d" rx="1"/>
+            <rect x="194" y="235" width="12" height="19" fill="#00c853" rx="1"/>
+            <rect x="224" y="232" width="12" height="22" fill="#00c853" rx="1"/>
+            <rect x="254" y="238" width="12" height="16" fill="#00c853" rx="1"/>
+            <rect x="284" y="236" width="12" height="18" fill="#ff3d3d" rx="1"/>
+            <rect x="314" y="233" width="12" height="21" fill="#00c853" rx="1"/>
+            <rect x="344" y="230" width="12" height="24" fill="#00c853" rx="1"/>
+            <rect x="374" y="228" width="12" height="26" fill="#ff3d3d" rx="1"/>
+            <rect x="404" y="232" width="12" height="22" fill="#00c853" rx="1"/>
+            <rect x="434" y="229" width="12" height="25" fill="#00c853" rx="1"/>
+          </g>
+
+          <!-- Legend -->
+          <rect x="12" y="263" width="8" height="3" fill="#ffcc00" rx="1"/>
+          <text x="24" y="268" fill="#888" font-size="9" font-family="monospace">MA20</text>
+          <rect x="68" y="263" width="8" height="3" fill="#007BFF" rx="1"/>
+          <text x="80" y="268" fill="#888" font-size="9" font-family="monospace">Trendline</text>
+          <rect x="148" y="262" width="8" height="5" fill="#00c853" rx="1"/>
+          <text x="160" y="268" fill="#888" font-size="9" font-family="monospace">Bullish</text>
+          <rect x="205" y="262" width="8" height="5" fill="#ff3d3d" rx="1"/>
+          <text x="217" y="268" fill="#888" font-size="9" font-family="monospace">Bearish</text>
+
+          <!-- MACD panel hint -->
+          <text x="12" y="13" fill="#555" font-size="9" font-family="monospace">MACD(12,26,9)</text>
+          <polyline points="30,30 70,28 110,32 150,24 190,20 230,15 270,18 310,14 350,11 390,13 440,9"
+            fill="none" stroke="#007BFF" stroke-width="1" opacity="0.4"/>
+          <polyline points="30,34 70,33 110,36 150,30 190,27 230,24 270,26 310,23 350,21 390,22 440,19"
+            fill="none" stroke="#ff9800" stroke-width="1" opacity="0.4"/>
+        </svg>
+
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ── BENEFIT CARDS ── -->
+<section class="cards-section">
+  <div class="section-header">
+    <h2>What You <span style="color:var(--blue);">Get Daily</span></h2>
+    <p>Every trading day — no fluff, pure technical analysis.</p>
+  </div>
+  <div class="cards-grid">
+    <div class="card">
+      <span class="card-icon">📊</span>
+      <h3>Live Market Levels</h3>
+      <p>Key <strong style="color:#fff">Support &amp; Resistance</strong> points identified each morning before market opens. Know your levels before the bell rings.</p>
+      <span class="card-tag">Daily Pre-Market</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🕯️</span>
+      <h3>Pattern Learning</h3>
+      <p>Identification of <strong style="color:#fff">Head &amp; Shoulders, Flag, Double Top/Bottom</strong> and other chart patterns with live examples from the market.</p>
+      <span class="card-tag">Education First</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">⚡</span>
+      <h3>Fast Updates</h3>
+      <p>Real-time alerts on market <strong style="color:#fff">momentum shifts, breakouts, and key indicator crossovers</strong> so you never miss an important move.</p>
+      <span class="card-tag">Real-Time</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── BIG CTA ── -->
+<div class="cta-band">
+  <h2>Join <span>5,000+</span> Students<br/>Learning Daily</h2>
+  <p>Free technical analysis, zero spam. Unsubscribe anytime.</p>
+  <a href="https://t.me/NiftyBankNifty_AC" class="cta-btn-large" target="_blank" rel="noopener">
+    <span style="font-size:22px;">🚀</span>
+    JOIN FREE TELEGRAM CHANNEL
+  </a>
+</div>
+
+<!-- ── SOCIAL PROOF ── -->
+<section class="proof-section">
+  <div class="proof-left">
+    <h3>Growing<br/><span>Community</span></h3>
+    <p>Thousands of students and learners join us every month to sharpen their understanding of technical analysis — no prior experience needed.</p>
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-num">5K+</div>
+        <div class="stat-label">Students</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">365</div>
+        <div class="stat-label">Days / Year</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Free</div>
+      </div>
+    </div>
+  </div>
+  <div class="proof-right">
+    <div class="graph-wrap">
+      <div class="graph-title">Community Growth (Members)</div>
+      <svg viewBox="0 0 400 220" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="400" height="220" fill="#111" rx="8"/>
+        <!-- Grid -->
+        <g stroke="#1e1e1e" stroke-width="1">
+          <line x1="40" y1="40" x2="380" y2="40"/>
+          <line x1="40" y1="90" x2="380" y2="90"/>
+          <line x1="40" y1="140" x2="380" y2="140"/>
+          <line x1="40" y1="180" x2="380" y2="180"/>
+        </g>
+        <!-- Y-labels -->
+        <text x="32" y="44" fill="#555" font-size="9" font-family="monospace" text-anchor="end">5K</text>
+        <text x="32" y="94" fill="#555" font-size="9" font-family="monospace" text-anchor="end">3.7K</text>
+        <text x="32" y="144" fill="#555" font-size="9" font-family="monospace" text-anchor="end">2.5K</text>
+        <text x="32" y="184" fill="#555" font-size="9" font-family="monospace" text-anchor="end">1K</text>
+        <!-- Area fill -->
+        <defs>
+          <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#007BFF" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#007BFF" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <polygon
+          points="40,180 90,168 140,155 190,135 240,110 290,80 340,55 380,42 380,190 40,190"
+          fill="url(#areaGrad)"/>
+        <!-- Line -->
+        <polyline
+          points="40,180 90,168 140,155 190,135 240,110 290,80 340,55 380,42"
+          fill="none" stroke="#007BFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Dots -->
+        <circle cx="40" cy="180" r="4" fill="#007BFF"/>
+        <circle cx="140" cy="155" r="4" fill="#007BFF"/>
+        <circle cx="240" cy="110" r="4" fill="#007BFF"/>
+        <circle cx="340" cy="55" r="4" fill="#007BFF"/>
+        <circle cx="380" cy="42" r="5" fill="#007BFF" stroke="#fff" stroke-width="2"/>
+        <!-- X-labels -->
+        <text x="40" y="205" fill="#555" font-size="9" font-family="monospace" text-anchor="middle">Jan</text>
+        <text x="140" y="205" fill="#555" font-size="9" font-family="monospace" text-anchor="middle">Apr</text>
+        <text x="240" y="205" fill="#555" font-size="9" font-family="monospace" text-anchor="middle">Jul</text>
+        <text x="340" y="205" fill="#555" font-size="9" font-family="monospace" text-anchor="middle">Oct</text>
+        <text x="380" y="205" fill="#555" font-size="9" font-family="monospace" text-anchor="middle">Now</text>
+        <!-- Current label -->
+        <rect x="348" y="25" width="44" height="18" rx="4" fill="rgba(0,123,255,0.2)" stroke="rgba(0,123,255,0.4)" stroke-width="1"/>
+        <text x="370" y="37" fill="#007BFF" font-size="10" font-family="monospace" font-weight="bold" text-anchor="middle">5,000+</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">NBN <span>AC</span></div>
+  <div class="disclaimer">
+    <strong>⚠️ Risk Disclaimer:</strong> Trading in the Stock Market involves substantial risk of loss and is not suitable for every investor. We are <strong>NOT SEBI Registered</strong> advisors. All views, chart setups, and analysis shared are strictly for <strong>educational and learning purposes only</strong>. Past performance is not indicative of future results. Please consult your SEBI-registered financial advisor before making any investment decisions. Do not invest money you cannot afford to lose.
+  </div>
+</footer>
+
+</body>
+</html>
